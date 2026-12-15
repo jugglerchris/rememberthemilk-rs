@@ -11,6 +11,11 @@ Possible log types:
 - `[security]` to invite users to upgrade in case of vulnerabilities.
 -->
 
+### 0.5.0
+
+- [fixed] Fixed docs.rs build errors
+- [changed] Update sqlx to 0.9, which means MSRV is now 1.94.
+
 ### 0.4.13
 
 - [fixed] Overhaul internal error handling: handle errors from the server
