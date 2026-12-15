@@ -8,6 +8,8 @@ use log::{info, trace};
 use rememberthemilk::cache::TaskCache;
 use rememberthemilk::{Perms, API};
 use serde::{Deserialize, Serialize};
+#[cfg(feature = "cache")]
+use sqlx::AssertSqlSafe;
 use std::collections::HashMap;
 use std::io::Write;
 #[cfg(feature = "cache")]
@@ -418,7 +420,7 @@ async fn run_sync(_opt: &Opt) -> Result<ExitCode, anyhow::Error> {
 async fn run_sql(_opt: &Opt, statement: &str) -> Result<ExitCode, anyhow::Error> {
     use rememberthemilk::cache;
 
-    cache::run_raw_sql(&get_db_path()?, statement).await?;
+    cache::run_raw_sql(&get_db_path()?, AssertSqlSafe(statement)).await?;
 
     Ok(ExitCode::SUCCESS)
 }
