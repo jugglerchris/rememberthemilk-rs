@@ -30,7 +30,7 @@
 //! # }
 //! ```
 //!
-//! If the authentication is successful, the [API](API) object will have an
+//! If the authentication is successful, the [API] object will have an
 //! authentication token which can be re-used later.  See [to_config](API::to_config)
 //! and [from_config](API::from_config) which can be used to save the token and
 //! API keys (so they should be stored somewhere relatively secure).

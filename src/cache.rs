@@ -5,7 +5,7 @@ use std::path::Path;
 use chrono::{Local, Utc};
 use sqlx::{
     migrate::{MigrateDatabase as _, MigrateError},
-    Sqlite, SqlitePool,
+    AssertSqlSafe, SqlSafeStr, Sqlite, SqlitePool,
 };
 use tokio_stream::StreamExt;
 type JsonValue = serde_json::Value;
@@ -45,7 +45,7 @@ pub struct TaskCache {
 }
 
 /// Run a raw sql statement against the cache database.
-pub async fn run_raw_sql(db_path: &Path, sql: &str) -> Result<()> {
+pub async fn run_raw_sql(db_path: &Path, sql: impl SqlSafeStr) -> Result<()> {
     use sqlx::{Column, Row};
     log::info!("Opening db at {db_path:?}");
     let Some(db_name) = db_path.as_os_str().to_str() else {
@@ -264,7 +264,7 @@ impl TaskCache {
                 {filter_clause};
                 "#
         );
-        let mut query = sqlx::query_as(&query_str);
+        let mut query = sqlx::query_as(AssertSqlSafe(query_str.as_str()));
         for bind in filter_binds {
             query = query.bind(bind);
         }
@@ -455,7 +455,7 @@ impl TaskCache {
                 {filter_clause};
                 "#
         );
-        let mut query = sqlx::query_as(&query_str);
+        let mut query = sqlx::query_as(AssertSqlSafe(query_str.as_str()));
         for bind in filter_binds {
             query = query.bind(bind);
         }

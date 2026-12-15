@@ -187,6 +187,7 @@ enum TuiEvent {
     Tick,
     SyncFinished,
     ListSyncFinished,
+    ErrorMsg(String),
 }
 
 struct Tui {
@@ -826,6 +827,10 @@ impl Tui {
                     self.update_tasks().await.unwrap();
                 }
                 Some(TuiEvent::ListSyncFinished) => {}
+                Some(TuiEvent::ErrorMsg(msg)) => {
+                    let mut ui_state = self.ui_state.lock().await;
+                    ui_state.error_msg = Some(msg);
+                }
             }
         }
         let mut ui_state = self.ui_state.lock().await;
@@ -878,7 +883,18 @@ impl Tui {
                         "syncing...",
                         &["|", "/", "-", "\\"],
                         async move {
-                            api_cache.sync().await.unwrap();
+                            if let Err(e) = api_cache.sync().await {
+                                use std::error::Error;
+                                use std::fmt::Write;
+                                info!("Error: API cache sync: {e}");
+                                let mut msg = format!("{e}");
+                                let mut err: &dyn Error = &e;
+                                while let Some(cause) = err.source() {
+                                    write!(&mut msg, "\n{cause}").unwrap();
+                                    err = cause;
+                                }
+                                event_tx.send(TuiEvent::ErrorMsg(msg)).await.unwrap();
+                            }
                             event_tx.send(TuiEvent::SyncFinished).await.unwrap();
                         },
                     )
@@ -1013,6 +1029,11 @@ impl Tui {
                 StepResult::Cont
             }
             Some(TuiEvent::ListSyncFinished) => StepResult::Cont,
+            Some(TuiEvent::ErrorMsg(msg)) => {
+                let mut ui_state = self.ui_state.lock().await;
+                ui_state.error_msg = Some(msg);
+                StepResult::Cont
+            }
         };
         Ok(result)
     }
