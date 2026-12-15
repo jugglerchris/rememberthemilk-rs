@@ -884,8 +884,8 @@ impl Tui {
                         &["|", "/", "-", "\\"],
                         async move {
                             if let Err(e) = api_cache.sync().await {
-                                use std::fmt::Write;
                                 use std::error::Error;
+                                use std::fmt::Write;
                                 info!("Error: API cache sync: {e}");
                                 let mut msg = format!("{e}");
                                 let mut err: &dyn Error = &e;

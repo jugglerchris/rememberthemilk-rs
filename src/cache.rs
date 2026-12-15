@@ -4,7 +4,8 @@ use std::path::Path;
 
 use chrono::{Local, Utc};
 use sqlx::{
-    AssertSqlSafe, SqlSafeStr, Sqlite, SqlitePool, migrate::{MigrateDatabase as _, MigrateError},
+    migrate::{MigrateDatabase as _, MigrateError},
+    AssertSqlSafe, SqlSafeStr, Sqlite, SqlitePool,
 };
 use tokio_stream::StreamExt;
 type JsonValue = serde_json::Value;
